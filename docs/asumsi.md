@@ -38,3 +38,7 @@ Tambahkan di sini keputusan lain yang Anda ambil: rumus denda progresif, perubah
 - Dampak ke kode: Kelas DendaProgresif, metode hitung().
 - Tes yang membuktikan: Minggu05AbstraksiTest.
 
+
+### Minggu 7: Batas Waktu Bentrok
+
+Peminjaman yang selesai tepat pada waktu mulai peminjaman berikutnya dianggap tidak bentrok. Alasannya, kedua peminjaman tidak memiliki waktu yang saling tumpang tindih.

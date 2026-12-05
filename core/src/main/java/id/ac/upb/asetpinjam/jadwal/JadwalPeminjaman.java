@@ -2,14 +2,15 @@ package id.ac.upb.asetpinjam.jadwal;
 
 import id.ac.upb.asetpinjam.model.Peminjaman;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
  * Jadwal peminjaman di memori.
  *
- * <p>Minggu 7: bentrok, semuaUrutMulai, perAset, hapus. Minggu 9: ajukan (melempar exception).
- * tambah() DISEDIAKAN dan sengaja TIDAK memeriksa apa pun.
+ * <p>Minggu 7: bentrok, semuaUrutMulai, perAset, hapus. Minggu 9: ajukan.
  */
 public class JadwalPeminjaman {
 
@@ -28,38 +29,59 @@ public class JadwalPeminjaman {
         return daftar;
     }
 
-    /** Menambah apa adanya tanpa pemeriksaan. */
+    /** Menambah peminjaman tanpa pemeriksaan. */
     public void tambah(Peminjaman p) {
         daftar.add(p);
     }
 
-    /**
-     * TODO minggu 7: true jika {@code baru} bentrok dengan peminjaman yang sudah ada untuk ASET YANG SAMA.
-     * Definisi "bentrok" di batas waktu (selesai sama dengan mulai) adalah KEPUTUSAN ANDA (docs/asumsi.md).
-     */
+    /** Memeriksa bentrok pada aset yang sama. */
     public boolean bentrok(Peminjaman baru) {
-        throw new UnsupportedOperationException("TODO minggu 7: bentrok");
+        for (Peminjaman lama : daftar) {
+
+            boolean asetSama = lama.getAset().getKode()
+                    .equals(baru.getAset().getKode());
+
+            boolean waktuBentrok =
+                    lama.getMulai().isBefore(baru.getSelesai())
+                    && baru.getMulai().isBefore(lama.getSelesai());
+
+            if (asetSama && waktuBentrok) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
-    /** TODO minggu 7: semua peminjaman, diurutkan menurut waktu mulai (gunakan Comparator). */
+    /** Mengurutkan peminjaman berdasarkan waktu mulai. */
     public List<Peminjaman> semuaUrutMulai() {
-        throw new UnsupportedOperationException("TODO minggu 7: semuaUrutMulai");
+        List<Peminjaman> hasil = new ArrayList<>(daftar);
+
+        hasil.sort(Comparator.comparing(Peminjaman::getMulai));
+
+        return hasil;
     }
 
-    /** TODO minggu 7: peminjaman dikelompokkan menurut kode aset. */
+    /** Mengelompokkan peminjaman berdasarkan kode aset. */
     public Map<String, List<Peminjaman>> perAset() {
-        throw new UnsupportedOperationException("TODO minggu 7: perAset");
+        Map<String, List<Peminjaman>> hasil = new LinkedHashMap<>();
+
+        for (Peminjaman p : daftar) {
+            String kode = p.getAset().getKode();
+
+            hasil.computeIfAbsent(kode, k -> new ArrayList<>()).add(p);
+        }
+
+        return hasil;
     }
 
-    /** TODO minggu 7: hapus peminjaman berdasarkan id. True jika ada yang terhapus. */
+    /** Menghapus peminjaman berdasarkan ID. */
     public boolean hapus(String id) {
-        throw new UnsupportedOperationException("TODO minggu 7: hapus");
+        return daftar.removeIf(p -> p.getId().equals(id));
     }
 
     /**
      * TODO minggu 9: periksa lalu tambahkan.
-     * Bentrok: PeminjamanBentrokException. Peminjam sudah memegang {@link #kuotaLaptop()} laptop yang
-     * aktif (status DISETUJUI atau DIPINJAM) dan mengajukan laptop lagi: KuotaHabisException.
      */
     public void ajukan(Peminjaman baru) {
         throw new UnsupportedOperationException("TODO minggu 9: ajukan");
