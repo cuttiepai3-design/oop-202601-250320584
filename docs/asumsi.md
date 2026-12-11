@@ -42,3 +42,26 @@ Tambahkan di sini keputusan lain yang Anda ambil: rumus denda progresif, perubah
 ### Minggu 7: Batas Waktu Bentrok
 
 Peminjaman yang selesai tepat pada waktu mulai peminjaman berikutnya dianggap tidak bentrok. Alasannya, kedua peminjaman tidak memiliki waktu yang saling tumpang tindih.
+
+### Minggu 10: Design Pattern dan Testing
+
+## A-08: Pembuatan objek aset menggunakan Factory
+- Pertanyaan: Bagaimana membuat objek aset dengan jenis dan atribut yang berbeda?
+- Keputusan: Menggunakan `AsetFactory.buat()` sebagai satu pintu pembuatan objek `Ruang`, `Laptop`, dan `AlatLab`.
+- Alasan: Memusatkan proses pembuatan objek dan validasi atribut berdasarkan jenis aset.
+- Dampak ke kode: `AsetFactory`, metode `buat()`, `buatRuang()`, `buatLaptop()`, dan `buatAlatLab()`.
+- Tes yang membuktikan: `factoryMenolakKapasitasRuangNol`, `factoryMenolakTingkatRisikoTidakValid`.
+
+## A-09: Penerapan Strategy pada layanan denda
+- Pertanyaan: Bagaimana mengganti aturan perhitungan denda tanpa mengubah kelas layanan denda?
+- Keputusan: Menggunakan pola Strategy dengan menyuntikkan implementasi `AturanDenda` melalui konstruktor `LayananDenda`.
+- Alasan: Agar aturan perhitungan denda dapat diganti tanpa mengubah implementasi `LayananDenda`.
+- Dampak ke kode: `LayananDenda`, konstruktor, dan metode `hitung()`.
+- Tes yang membuktikan: `layananDendaMendelegasikanKeStrategiLambda`.
+
+## A-10: Validasi input pada Factory
+- Pertanyaan: Bagaimana menangani jenis aset null, jumlah atribut yang salah, dan nilai atribut yang tidak valid?
+- Keputusan: Menggunakan `IllegalArgumentException` untuk jenis aset null, jumlah atribut yang tidak sesuai, kapasitas yang bukan angka bulat, dan tingkat risiko yang tidak dikenal.
+- Alasan: Agar kesalahan input dapat diketahui saat objek dibuat.
+- Dampak ke kode: `AsetFactory.buat()` dan metode pembantu pembuatan aset.
+- Tes yang membuktikan: `factoryMenolakKapasitasRuangNol`, `factoryMenolakTingkatRisikoTidakValid`.
