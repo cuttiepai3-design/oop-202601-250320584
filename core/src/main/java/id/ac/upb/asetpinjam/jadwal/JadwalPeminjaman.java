@@ -1,6 +1,10 @@
 package id.ac.upb.asetpinjam.jadwal;
 
+import id.ac.upb.asetpinjam.exception.KuotaHabisException;
+import id.ac.upb.asetpinjam.exception.PeminjamanBentrokException;
+import id.ac.upb.asetpinjam.model.JenisAset;
 import id.ac.upb.asetpinjam.model.Peminjaman;
+import id.ac.upb.asetpinjam.model.StatusPeminjaman;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -81,9 +85,36 @@ public class JadwalPeminjaman {
     }
 
     /**
-     * TODO minggu 9: periksa lalu tambahkan.
+     * Memeriksa bentrok dan kuota laptop sebelum menambahkan peminjaman ke jadwal.
+     *
+     * <p>Urutan pemeriksaan:
+     * <ol>
+     *   <li>Jika ada peminjaman lain pada aset yang sama dengan waktu yang tumpang tindih,
+     *       lempar {@link PeminjamanBentrokException}.</li>
+     *   <li>Jika aset adalah laptop dan peminjam sudah mencapai kuota (jumlah laptop dengan
+     *       status DISETUJUI atau DIPINJAM milik peminjam yang sama ≥ kuotaLaptop),
+     *       lempar {@link KuotaHabisException}.</li>
+     * </ol>
+     * Jadwal tidak bertambah jika terjadi exception.
      */
     public void ajukan(Peminjaman baru) {
-        throw new UnsupportedOperationException("TODO minggu 9: ajukan");
+        if (bentrok(baru)) {
+            throw new PeminjamanBentrokException(baru.getAset().getKode());
+        }
+
+        if (baru.getAset().getJenis() == JenisAset.LAPTOP) {
+            String idPeminjam = baru.getPeminjam().id();
+            long laptopAktif = daftar.stream()
+                    .filter(p -> p.getAset().getJenis() == JenisAset.LAPTOP)
+                    .filter(p -> p.getPeminjam().id().equals(idPeminjam))
+                    .filter(p -> p.getStatus() == StatusPeminjaman.DISETUJUI
+                              || p.getStatus() == StatusPeminjaman.DIPINJAM)
+                    .count();
+            if (laptopAktif >= kuotaLaptop) {
+                throw new KuotaHabisException(idPeminjam, kuotaLaptop);
+            }
+        }
+
+        daftar.add(baru);
     }
 }
